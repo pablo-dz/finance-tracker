@@ -22,12 +22,6 @@ export function formatMoney(value) {
   return `${whole.startsWith("-") ? "-" : ""}$${formattedWhole.replace("-", "")}${decimals ? `,${decimals}` : ""}`;
 }
 
-export function balanceColorClass(value) {
-  const amount = Number(value);
-  if (amount > 0) return "balance-positive";
-  return amount < 0 ? "balance-negative" : "";
-}
-
 export function moneyInCents(value) {
   const [whole, fraction = ""] = value.split(".");
   return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0"));

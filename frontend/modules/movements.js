@@ -1,12 +1,12 @@
 import {
   monthInput, movementStatus, expenseForm, formMessage,
   saveButton, incomeFormMessage,
-  transferFormMessage, balanceColorClass, displayName, todayText, formatMoney,
+  transferFormMessage, displayName, todayText, formatMoney,
   state,
-} from "./common.js?v=32";
-import { deleteExpense, editExpense, loadExpenses } from "./expenses.js?v=32";
-import { selectMovementMonth } from "./planning.js?v=32";
-import { refreshDashboard } from "./analytics.js?v=32";
+} from "./common.js?v=33";
+import { deleteExpense, editExpense, loadExpenses } from "./expenses.js?v=33";
+import { selectMovementMonth } from "./planning.js?v=33";
+import { refreshDashboard } from "./analytics.js?v=33";
 
 const incomeForm = document.querySelector("#income-form");
 const saveIncomeButton = document.querySelector("#save-income");
@@ -138,7 +138,6 @@ function renderAccounts(values) {
     item.className = "account-item";
     name.textContent = account.name;
     balance.textContent = account.openingConfigured ? formatMoney(account.balance) : "Saldo inicial pendiente";
-    if (account.openingConfigured) balance.className = balanceColorClass(account.balance);
     item.append(name, balance);
     accountList.append(item);
   }

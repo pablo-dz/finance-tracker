@@ -143,8 +143,6 @@ li { border-top: 1px solid var(--border); padding: 15px 0; }
 .delete-button:hover { color: var(--action-text); background: var(--danger-hover); border-color: var(--danger-hover); }
 #opening-balance-form, #account-form { border-top: 1px solid var(--border); padding-top: 10px; }
 .account-item { display: flex; justify-content: space-between; gap: 16px; }
-.balance-positive { color: var(--positive); }
-.balance-negative { color: var(--danger); }
 .savings-forms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 24px 0; align-items: start; }
 .savings-forms form { background: var(--surface-inset); border: 1px solid var(--border); border-radius: 10px; padding: 18px; min-width: 0; }
 .savings-forms h2 { margin: 0 0 16px; font-size: 17px; }
@@ -192,8 +190,8 @@ li { border-top: 1px solid var(--border); padding: 15px 0; }
 .dashboard-metric > span { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 650; }
 .dashboard-metric > span::before { content: ""; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--metric-color); }
 .dashboard-metric small { display: block; color: var(--muted); font-size: 12px; }
-.dashboard-metric .comparison-favorable { color: var(--positive); }
-.dashboard-metric .comparison-unfavorable { color: var(--danger); }
+.dashboard-metric-income small { color: var(--positive); }
+.dashboard-metric-expenses small { color: var(--danger); }
 .comparison-direction { margin-inline-end: 5px; font-size: .75em; }
 .dashboard-metric strong { font-size: clamp(20px, 2.1vw, 30px); font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: 1.15; margin: 10px 0 12px; overflow-wrap: anywhere; }
 .expense-overview {
