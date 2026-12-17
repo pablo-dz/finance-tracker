@@ -60,6 +60,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
     dashboardBudgets: null,
     dashboardCategories: null,
     dashboardMonthly: null,
+    dashboardComparison: null,
     dashboardBalances: null,
     dashboardGoals: null,
     dashboardToday: null,
@@ -107,8 +108,9 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
                         saving: String(income - expense),
                         savingRate: income ? String((income - expense) * 100 / income) : null };
       result = {
-        month, today: data.dashboardToday ?? `${month}-15`, current,
-        previous: { income: "0", expenses: "0", saving: "0", savingRate: null },
+        month, today: data.dashboardToday ?? `${month}-15`,
+        current: data.dashboardComparison?.current ?? current,
+        previous: data.dashboardComparison?.previous ?? { income: "0", expenses: "0", saving: "0", savingRate: null },
         monthly: data.dashboardMonthly ?? [current],
         categories: data.dashboardCategories ?? (expense ? [{ month, id: 2, name: "Groceries",
                                  fixed: data.categories[0].fixed, amount: String(expense) }] : []),
@@ -337,6 +339,9 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.match(element("#dashboard-top-chart").textContent, /No hay gastos para este mes/);
   assert.equal(element("#dashboard-merchants"), null);
   assert.match(element("#dashboard-summary").textContent, /Sin ingresos/);
+  assert.equal(element(".dashboard-metric-income small").textContent, "$0 frente al mes anterior");
+  assert.equal(element(".dashboard-metric-income .comparison-direction"), null);
+  assert.equal(element(".dashboard-metric-rate small").className, "");
   assert.deepEqual([...element('[aria-label="Desglose de gastos"]').querySelectorAll(".expense-breakdown-row")]
     .map((row) => row.textContent), ["Fijos$0", "Variables$0"]);
   assert.equal(element("#dashboard-fixed-chart"), null);
@@ -371,6 +376,25 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.equal(element("#nav-movements").getAttribute("aria-current"), "page");
   element("#nav-dashboard").click();
   data.dashboardBalances = null;
+
+  const lowerMonth = { income: "1000000", expenses: "513000", saving: "487000", savingRate: "48.70" };
+  const higherMonth = { income: "1055500", expenses: "353000", saving: "702500", savingRate: "66.56" };
+  data.dashboardComparison = { current: higherMonth, previous: lowerMonth };
+  submit("#month-form");
+  await waitFor(() => element(".dashboard-metric-income small").textContent.includes("+$55.500"));
+  assert.equal(element(".dashboard-metric-income small").textContent, "▲+$55.500 frente al mes anterior");
+  assert.equal(element(".dashboard-metric-expenses small").textContent, "▼-$160.000 frente al mes anterior");
+  assert.equal(element(".dashboard-metric-rate small").textContent, "▲48,70 % el mes anterior");
+  assert.equal(element(".dashboard-metric-expenses small").className, "comparison-favorable");
+  assert.equal(element(".dashboard-metric-rate small").className, "comparison-favorable");
+  data.dashboardComparison = { current: lowerMonth, previous: higherMonth };
+  submit("#month-form");
+  await waitFor(() => element(".dashboard-metric-income small").textContent.includes("-$55.500"));
+  for (const type of ["income", "expenses", "saving", "rate"]) {
+    assert.equal(element(`.dashboard-metric-${type} small`).className, "comparison-unfavorable");
+  }
+  assert.equal(element(".dashboard-metric-expenses .comparison-direction").textContent, "▲");
+  data.dashboardComparison = null;
 
   data.dashboardToday = "2024-01-31";
   data.dashboardGoals = [

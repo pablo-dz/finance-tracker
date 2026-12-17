@@ -185,16 +185,14 @@ li { border-top: 1px solid var(--border); padding: 15px 0; }
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
-.dashboard-metric-income { --metric-color: var(--positive); }
-.dashboard-metric-expenses { --metric-color: var(--danger); }
 .dashboard-metric-rate { --metric-color: #c0a8ff; }
 .dashboard-metric-saving { background: linear-gradient(140deg, var(--accent-surface), var(--surface) 78%); }
 .dashboard-metric > span { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 650; }
 .dashboard-metric > span::before { content: ""; width: 8px; height: 8px; flex: 0 0 8px; border-radius: 50%; background: var(--metric-color); }
-.dashboard-metric-income > span::before, .visualization-marker.indicator-up { border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-.dashboard-metric-expenses > span::before, .visualization-marker.indicator-down { border-radius: 0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.dashboard-metric-income strong, .dashboard-metric-expenses strong { color: var(--metric-color); }
 .dashboard-metric small { display: block; color: var(--muted); font-size: 12px; }
+.dashboard-metric .comparison-favorable { color: var(--positive); }
+.dashboard-metric .comparison-unfavorable { color: var(--danger); }
+.comparison-direction { margin-inline-end: 5px; font-size: .75em; }
 .dashboard-metric strong { font-size: clamp(20px, 2.1vw, 30px); font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: 1.15; margin: 10px 0 12px; overflow-wrap: anywhere; }
 .expense-overview {
   grid-column: 1 / -1;
@@ -265,8 +263,8 @@ li { border-top: 1px solid var(--border); padding: 15px 0; }
 .horizontal-bar-plot { position: relative; }
 .horizontal-bar-legend { margin-bottom: 10px; }
 #dashboard-top-chart .horizontal-bar-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); column-gap: 20px; }
-.horizontal-level-low { --bar-color: #ad5f72; --bar-hover-color: #c7778a; }
-.horizontal-level-medium { --bar-color: #df7487; --bar-hover-color: #ef8c9e; }
+.horizontal-level-low { --bar-color: #70b9f8; --bar-hover-color: #a3d3ff; }
+.horizontal-level-medium { --bar-color: var(--warning); --bar-hover-color: #ffda93; }
 .horizontal-level-high { --bar-color: var(--danger); --bar-hover-color: var(--danger-hover); }
 .visualization-marker[class*="horizontal-level-"] { background: var(--bar-color); }
 .horizontal-bar-item { padding: 6px 0; border: 0; }

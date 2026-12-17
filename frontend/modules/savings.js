@@ -1,8 +1,8 @@
 import {
   todayText, formatMoney, moneyInCents, formatCents,
-} from "./common.js?v=30";
-import { refreshDashboard } from "./analytics.js?v=30";
-import { loadMovementHistory, refreshAccounts } from "./movements.js?v=30";
+} from "./common.js?v=31";
+import { refreshDashboard } from "./analytics.js?v=31";
+import { loadMovementHistory, refreshAccounts } from "./movements.js?v=31";
 
 const savingsStatus = document.querySelector("#savings-status");
 const savingsEmpty = document.querySelector("#savings-empty");

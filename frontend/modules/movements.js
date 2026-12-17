@@ -3,10 +3,10 @@ import {
   saveButton, incomeFormMessage,
   transferFormMessage, displayName, todayText, formatMoney,
   state,
-} from "./common.js?v=30";
-import { deleteExpense, editExpense, loadExpenses } from "./expenses.js?v=30";
-import { selectMovementMonth } from "./planning.js?v=30";
-import { refreshDashboard } from "./analytics.js?v=30";
+} from "./common.js?v=31";
+import { deleteExpense, editExpense, loadExpenses } from "./expenses.js?v=31";
+import { selectMovementMonth } from "./planning.js?v=31";
+import { refreshDashboard } from "./analytics.js?v=31";
 
 const incomeForm = document.querySelector("#income-form");
 const saveIncomeButton = document.querySelector("#save-income");

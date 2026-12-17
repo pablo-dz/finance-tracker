@@ -1,5 +1,5 @@
-import { displayName, formatMoney, state } from "./common.js?v=30";
-import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=30";
+import { displayName, formatMoney, state } from "./common.js?v=31";
+import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=31";
 
 const status = document.querySelector("#dashboard-status");
 const content = document.querySelector("#dashboard-content");
@@ -67,13 +67,24 @@ function node(tag, text, className) {
 
 function metric(kind, title, value, comparison) {
   const item = node("article", undefined, `dashboard-metric dashboard-metric-${kind}`);
-  item.append(node("span", title), node("strong", value), node("small", comparison));
+  item.append(node("span", title), node("strong", value), comparison);
   return item;
 }
 
-function delta(current, previous) {
+function comparison(text, difference, lowerIsBetter = false) {
+  const note = node("small", text);
+  if (difference === null || difference === 0n) return note;
+  const increased = difference > 0n;
+  const direction = node("span", increased ? "▲" : "▼", "comparison-direction");
+  direction.setAttribute("aria-hidden", "true");
+  note.prepend(direction);
+  note.className = increased !== lowerIsBetter ? "comparison-favorable" : "comparison-unfavorable";
+  return note;
+}
+
+function delta(current, previous, lowerIsBetter = false) {
   const difference = cents(current) - cents(previous);
-  return `${difference > 0n ? "+" : ""}${money(difference)} frente al mes anterior`;
+  return comparison(`${difference > 0n ? "+" : ""}${money(difference)} frente al mes anterior`, difference, lowerIsBetter);
 }
 
 function renderSummary(data) {
@@ -81,6 +92,8 @@ function renderSummary(data) {
   const rate = current.savingRate === null ? "Sin ingresos" : `${current.savingRate.replace(".", ",")} %`;
   const previousRate = previous.savingRate === null ? "Sin ingresos el mes anterior"
     : `${previous.savingRate.replace(".", ",")} % el mes anterior`;
+  const rateDifference = current.savingRate === null || previous.savingRate === null
+    ? null : cents(current.savingRate) - cents(previous.savingRate);
   const totals = { fixed: 0n, variable: 0n, unknown: 0n };
   for (const row of data.categories.filter((entry) => entry.month === data.month)) {
     totals[row.fixed === null ? "unknown" : row.fixed ? "fixed" : "variable"] += cents(row.amount);
@@ -100,9 +113,9 @@ function renderSummary(data) {
   overview.append(breakdownTitle, breakdown);
   summary.replaceChildren(
     metric("income", "Ingresos", formatMoney(current.income), delta(current.income, previous.income)),
-    metric("expenses", "Gastos", formatMoney(current.expenses), delta(current.expenses, previous.expenses)),
+    metric("expenses", "Gastos", formatMoney(current.expenses), delta(current.expenses, previous.expenses, true)),
     metric("saving", "Ahorro neto", formatMoney(current.saving), delta(current.saving, previous.saving)),
-    metric("rate", "Tasa de ahorro", rate, previousRate),
+    metric("rate", "Tasa de ahorro", rate, comparison(previousRate, rateDifference)),
     overview,
   );
 }
@@ -187,8 +200,8 @@ function renderTrend(data) {
   }
   const months = rows.map((row) => row.month);
   lineChart(trendChart, months.map(shortMonth), [
-    { name: "Ingresos", values: rows.map((row) => cents(row.income)), direction: "up" },
-    { name: "Gastos", values: rows.map((row) => cents(row.expenses)), direction: "down" },
+    { name: "Ingresos", values: rows.map((row) => cents(row.income)) },
+    { name: "Gastos", values: rows.map((row) => cents(row.expenses)) },
     { name: "Ahorro neto", values: rows.map((row) => cents(row.saving)) },
   ], money, { labelStep: Math.max(1, Math.ceil(rows.length / 4)), pointDetails: true,
               pointLabels: months, height: chartHeight });

@@ -286,7 +286,6 @@ export function lineChart(container, labels, series, format,
     const dash = entry.dash ?? (index === 1 ? "8 4" : index === 2 ? "2 4" : null);
     const key = text(document, "span", entry.name, "visualization-key");
     const marker = text(document, "span", "", "visualization-marker");
-    if (entry.direction) marker.classList.add(`indicator-${entry.direction}`);
     marker.style.backgroundColor = color;
     key.prepend(marker);
     legend.append(key);
