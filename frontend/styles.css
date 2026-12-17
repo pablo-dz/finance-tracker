@@ -271,6 +271,13 @@ li { border-top: 1px solid var(--border); padding: 15px 0; }
 .budget-chart-exceptions h4 { margin: 0 0 5px; font-size: 13px; color: var(--muted); }
 .budget-chart-exceptions li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 16px; padding: 9px 0; font-size: 13px; }
 .dashboard-empty { color: var(--muted); font-size: 13px; }
+.dashboard-empty-month {
+  margin-bottom: 16px;
+  padding: clamp(20px, 4vw, 36px);
+  background: linear-gradient(115deg, var(--surface), var(--accent-surface));
+}
+.dashboard-empty-month h2 { margin-bottom: 8px; }
+.dashboard-empty-month p { color: var(--muted); margin: 0 0 18px; }
 .visualization-legend { display: flex; flex-wrap: wrap; gap: 14px; }
 .visualization-key { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; }
 .visualization-marker { display: inline-block; flex: 0 0 11px; width: 11px; height: 11px; border-radius: 2px; }

@@ -60,6 +60,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
     dashboardBudgets: null,
     dashboardCategories: null,
     dashboardMonthly: null,
+    dashboardBalances: null,
     dashboardGoals: null,
     dashboardToday: null,
     failDashboard: false,
@@ -121,7 +122,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
           id: goal.id, name: goal.name, saved: goal.saved, target: goal.targetAmount, recent: "0",
           estimate: { status: "insufficient", date: null },
         })),
-        balances: [{ month, balance: account.openingBalance, accounts: [
+        balances: data.dashboardBalances ?? [{ month, balance: account.openingBalance, accounts: [
           { id: account.id, name: account.name, balance: account.openingBalance },
           { id: secondAccount.id, name: secondAccount.name, balance: "45.50" },
         ] }],
@@ -339,11 +340,12 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
     .map((row) => row.textContent), ["Fijos$0", "Variables$0"]);
   assert.equal(element("#dashboard-fixed-chart"), null);
   assert.equal([...window.document.querySelectorAll("summary")].some((item) => item.textContent === "Gastos fijos y variables"), false);
-  assert.equal(element("#dashboard-trend-chart svg").getAttribute("aria-hidden"), "true");
-  for (const selector of ["#dashboard-trend-chart", "#dashboard-balance-chart"]) {
-    assert.equal(element(`${selector} .visualization-axis-x`).textContent, "Mes");
-    assert.equal(element(`${selector} .visualization-axis-y`).textContent, "Monto (CLP)");
-  }
+  assert.equal(element("#dashboard-empty-month").hidden, false);
+  assert.equal(element("#dashboard-details").hidden, false);
+  assert.equal(element("#dashboard-trend-chart svg"), null);
+  assert.match(element("#dashboard-trend-chart").textContent, /No hay ingresos ni gastos en este período/);
+  assert.equal(element("#dashboard-balance-chart .visualization-axis-x").textContent, "Mes");
+  assert.equal(element("#dashboard-balance-chart .visualization-axis-y").textContent, "Monto (CLP)");
   const balanceChart = element("#dashboard-balance-chart");
   assert.match(balanceChart.querySelector(".visualization-legend").textContent, /Saldo total.*Cuenta principal.*Ahorro/);
   assert.equal(balanceChart.querySelectorAll("polyline").length, 3);
@@ -355,6 +357,19 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.equal([...window.document.querySelectorAll("summary")].some((item) => item.textContent === "Ver saldos mensuales"), false);
   assert.equal(element("#goal-projection-controls").hidden, true);
   assert.equal(element("#goal-projection-status").textContent, "No hay metas de ahorro.");
+
+  data.dashboardBalances = [{ month: element("#month").value, balance: "0", accounts: [
+    { id: account.id, name: account.name, balance: null },
+  ] }];
+  submit("#month-form");
+  await waitFor(() => element("#dashboard-details").hidden && !element("#dashboard-content").hidden);
+  assert.match(element("#dashboard-empty-month h2").textContent, /No hay ingresos ni gastos/);
+  assert.equal(element("#dashboard-balance-chart svg"), null);
+  element("#dashboard-empty-action").click();
+  assert.equal(element("#movements-view").hidden, false);
+  assert.equal(element("#nav-movements").getAttribute("aria-current"), "page");
+  element("#nav-dashboard").click();
+  data.dashboardBalances = null;
 
   data.dashboardToday = "2024-01-31";
   data.dashboardGoals = [
@@ -444,6 +459,9 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.deepEqual([...expensesMetric.querySelectorAll(".expense-breakdown-row")].map((row) => row.textContent),
     ["Fijos$12,34", "Variables$75", "Sin clasificar$25"]);
   assert.ok(expensesMetric.querySelector("small").textContent.includes("frente al mes anterior"));
+  assert.equal(element("#dashboard-empty-month").hidden, false);
+  assert.equal(element("#dashboard-details").hidden, false);
+  assert.equal(element("#dashboard-trend-chart svg").getAttribute("aria-hidden"), "true");
   assert.ok(element("#dashboard-trend").classList.contains("visually-hidden"));
   assert.equal([...window.document.querySelectorAll("summary")].some((item) => item.textContent === "Ver datos mensuales"), false);
   const trendPoint = element("#dashboard-trend-chart .visualization-point-target");
@@ -581,6 +599,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   submit("#expense-form");
   await waitFor(() => element("#movements").textContent.includes("Compra") && !element("#save-expense").disabled);
   await waitFor(() => element("#dashboard-top-chart .horizontal-bar"));
+  assert.equal(element("#dashboard-empty-month").hidden, true);
   assert.match(element("#dashboard-top-chart .horizontal-bar").getAttribute("aria-label"), /Compra.*Fecha:.*Monto: \$1.500/);
   assert.equal(element("#categories"), null);
   assert.equal(element("#report-panel"), null);

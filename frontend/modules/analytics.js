@@ -1,8 +1,10 @@
-import { displayName, formatMoney, state } from "./common.js?v=28";
-import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=28";
+import { displayName, formatMoney, state } from "./common.js?v=29";
+import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=29";
 
 const status = document.querySelector("#dashboard-status");
 const content = document.querySelector("#dashboard-content");
+const emptyMonth = document.querySelector("#dashboard-empty-month");
+const details = document.querySelector("#dashboard-details");
 const period = document.querySelector("#dashboard-period");
 const summary = document.querySelector("#dashboard-summary");
 const budgetChartContainer = document.querySelector("#dashboard-budget-chart");
@@ -40,6 +42,14 @@ function money(value) {
   const negative = value < 0n;
   const magnitude = negative ? -value : value;
   return formatMoney(`${negative ? "-" : ""}${magnitude / 100n}.${String(magnitude % 100n).padStart(2, "0")}`);
+}
+
+function hasFinancialActivity(row) {
+  return cents(row.income) > 0n || cents(row.expenses) > 0n;
+}
+
+function hasKnownBalances(rows) {
+  return rows.some((row) => row.accounts.some((account) => account.balance !== null));
 }
 
 function node(tag, text, className) {
@@ -160,12 +170,17 @@ function budgetLabel(level) {
 
 function renderTrend(data) {
   const rows = data.monthly.slice(-Number(period.value));
+  trendList.replaceChildren();
+  if (!rows.some(hasFinancialActivity)) {
+    lineChart(trendChart, [], [], money);
+    trendChart.append(node("p", "No hay ingresos ni gastos en este período.", "dashboard-empty"));
+    return;
+  }
   lineChart(trendChart, rows.map((row) => row.month), [
     { name: "Ingresos", values: rows.map((row) => cents(row.income)) },
     { name: "Gastos", values: rows.map((row) => cents(row.expenses)) },
     { name: "Ahorro neto", values: rows.map((row) => cents(row.saving)) },
   ], money, { labelStep: Math.max(1, Math.ceil(rows.length / 4)), pointDetails: true, height: chartHeight });
-  trendList.replaceChildren();
   for (const row of rows) {
     trendList.append(node("li", `${row.month}: Ingresos: ${formatMoney(row.income)} · Gastos: ${formatMoney(row.expenses)} · Ahorro neto: ${formatMoney(row.saving)}`));
   }
@@ -314,6 +329,12 @@ function renderGoals(data) {
 
 function renderBalances(data) {
   const rows = data.balances.slice(-Number(period.value));
+  balanceList.replaceChildren();
+  if (!hasKnownBalances(rows)) {
+    lineChart(balanceChart, [], [], money);
+    balanceChart.append(node("p", "No hay saldos disponibles en este período. Puedes configurar el saldo inicial en Cuentas.", "dashboard-empty"));
+    return;
+  }
   const accounts = new Map();
   for (const row of rows) {
     for (const account of row.accounts) accounts.set(account.id, account.name);
@@ -329,7 +350,6 @@ function renderBalances(data) {
   ];
   lineChart(balanceChart, rows.map((row) => row.month), series, money,
     { labelStep: Math.max(1, Math.ceil(rows.length / 4)), pointDetails: true, height: chartHeight });
-  balanceList.replaceChildren();
   for (const [index, row] of rows.entries()) {
     const details = series.map((entry) => `${entry.name}: ${entry.values[index] === null ? "Sin datos" : money(entry.values[index])}`);
     balanceList.append(node("li", `${row.month}: ${details.join(" · ")}`));
@@ -359,6 +379,11 @@ export async function loadDashboard(month) {
     const data = await request(`/api/dashboard?mes=${encodeURIComponent(month)}`);
     if (current !== requestId) return;
     dashboardData = data;
+    emptyMonth.hidden = hasFinancialActivity(data.current);
+    details.hidden = !data.monthly.some(hasFinancialActivity)
+      && !hasKnownBalances(data.balances)
+      && !data.budgets.some((row) => row.budget !== null)
+      && data.goals.length === 0;
     renderSummary(data);
     renderBudgets(data.budgets);
     renderTrend(data);

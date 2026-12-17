@@ -6,8 +6,8 @@
   <title>Finance Tracker</title>
   <link rel="icon" type="image/svg+xml" href="/assets/finance-tracker-icon.svg">
   <meta name="theme-color" content="#0b1220">
-  <link rel="stylesheet" href="/styles.css?v=26">
-  <script src="/dashboard.js?v=28" type="module"></script>
+  <link rel="stylesheet" href="/styles.css?v=27">
+  <script src="/dashboard.js?v=29" type="module"></script>
 </head>
 <body>
   <header class="site-header">
@@ -92,6 +92,12 @@
       <div id="financial-dashboard">
         <p id="dashboard-status" role="status" aria-live="polite"></p>
         <div id="dashboard-content" hidden>
+        <section id="dashboard-empty-month" class="panel dashboard-empty-month" aria-labelledby="dashboard-empty-title" hidden>
+          <h2 id="dashboard-empty-title">No hay ingresos ni gastos en este mes</h2>
+          <p>Registra un ingreso o un gasto para ver tus gráficos, o consulta otro mes.</p>
+          <button id="dashboard-empty-action" type="button">Ir a Movimientos</button>
+        </section>
+        <div id="dashboard-details" hidden>
         <div id="dashboard-summary" class="dashboard-summary"></div>
         <div class="dashboard-controls">
         <label for="dashboard-period">Historial de gráficos</label>
@@ -153,6 +159,7 @@
           <ul id="dashboard-balances" class="visually-hidden" aria-label="Saldos mensuales por cuenta"></ul>
           <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Saldos de cada cuenta activa en CLP y su total, incluidos los ajustes. Antes de la fecha inicial, el saldo se desconoce y no se incluye en el total. Señala, toca o enfoca un punto para ver el detalle. No incluye otros activos ni deudas.</p></details>
         </details>
+        </div>
         </div>
         </div>
       </div>
