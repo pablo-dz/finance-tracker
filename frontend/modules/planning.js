@@ -1,6 +1,6 @@
-import { displayName, monthInput, state } from "./common.js?v=31";
-import { loadOptions } from "./movements.js?v=31";
-import { loadExpenses } from "./expenses.js?v=31";
+import { displayName, monthInput, state } from "./common.js?v=32";
+import { loadOptions } from "./movements.js?v=32";
+import { loadExpenses } from "./expenses.js?v=32";
 const budgetPeriod = document.querySelector("#budget-period");
 const categoryStatus = document.querySelector("#category-status");
 const managedCategories = document.querySelector("#managed-categories");

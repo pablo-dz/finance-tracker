@@ -1,5 +1,5 @@
-import { displayName, formatMoney, state } from "./common.js?v=31";
-import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=31";
+import { balanceColorClass, displayName, formatMoney, state } from "./common.js?v=32";
+import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=32";
 
 const status = document.querySelector("#dashboard-status");
 const content = document.querySelector("#dashboard-content");
@@ -65,9 +65,9 @@ function node(tag, text, className) {
   return element;
 }
 
-function metric(kind, title, value, comparison) {
+function metric(kind, title, value, comparison, valueClass) {
   const item = node("article", undefined, `dashboard-metric dashboard-metric-${kind}`);
-  item.append(node("span", title), node("strong", value), comparison);
+  item.append(node("span", title), node("strong", value, valueClass), comparison);
   return item;
 }
 
@@ -114,7 +114,8 @@ function renderSummary(data) {
   summary.replaceChildren(
     metric("income", "Ingresos", formatMoney(current.income), delta(current.income, previous.income)),
     metric("expenses", "Gastos", formatMoney(current.expenses), delta(current.expenses, previous.expenses, true)),
-    metric("saving", "Ahorro neto", formatMoney(current.saving), delta(current.saving, previous.saving)),
+    metric("saving", "Ahorro neto", formatMoney(current.saving), delta(current.saving, previous.saving),
+      balanceColorClass(current.saving)),
     metric("rate", "Tasa de ahorro", rate, comparison(previousRate, rateDifference)),
     overview,
   );
