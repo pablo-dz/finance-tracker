@@ -4,3 +4,7 @@ data/
 .venv/
 __pycache__/
 node_modules/
+agent.md
+AGENTS.md
+project_context.md
+roadmap.md
