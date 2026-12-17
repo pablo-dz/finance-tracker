@@ -319,6 +319,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.equal(element(".site-footer a[aria-label*='LinkedIn']").href, "https://www.linkedin.com/in/paaldz/");
   assert.equal(element("#dashboard-view").hidden, false);
   assert.equal(window.document.querySelectorAll(".dashboard-grid > .dashboard-section[open]").length, 7);
+  assert.equal(element(".dashboard-info"), null);
   assert.equal(element("#workspace-title").textContent, "Resumen mensual");
   const firstDashboardCard = element(".dashboard-grid > .dashboard-section");
   firstDashboardCard.querySelector("summary").click();
@@ -454,9 +455,9 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   submit("#month-form");
   await waitFor(() => element("#category-evolution-title").textContent === "Evolución: Supermercado"
     && !element("#dashboard-content").hidden);
-  const expensesMetric = element('[aria-label="Desglose de gastos"]').closest(".dashboard-metric");
+  const expensesMetric = element(".dashboard-metric-expenses");
   assert.equal(expensesMetric.querySelector("span").textContent, "Gastos");
-  assert.deepEqual([...expensesMetric.querySelectorAll(".expense-breakdown-row")].map((row) => row.textContent),
+  assert.deepEqual([...element(".expense-breakdown").querySelectorAll(".expense-breakdown-row")].map((row) => row.textContent),
     ["Fijos$12,34", "Variables$75", "Sin clasificar$25"]);
   assert.ok(expensesMetric.querySelector("small").textContent.includes("frente al mes anterior"));
   assert.equal(element("#dashboard-empty-month").hidden, false);
@@ -484,8 +485,8 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.match(element("#category-evolution-chart .line-tooltip").textContent, /2024-01.*Supermercado: \$20/);
   evolutionPoints[1].focus();
   assert.match(element("#category-evolution-chart .line-tooltip").textContent, /2024-02.*Supermercado: \$0/);
-  assert.deepEqual([...element("#category-evolution-chart").querySelectorAll("svg text")].map((tick) => tick.textContent),
-    ["2024-01", "2024-03", "2024-05", "2024-07", "2024-09", "2024-12"]);
+  assert.deepEqual([...element("#category-evolution-chart").querySelectorAll(".visualization-x-tick")].map((tick) => tick.textContent),
+    ["ene 24", "abr 24", "jul 24", "dic 24"]);
   const choices = [...window.document.querySelectorAll(".category-pie-choice")];
   const assertEvolutionColor = (choice) => {
     const color = choice.querySelector(".visualization-marker").style.backgroundColor;
@@ -603,7 +604,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.match(element("#dashboard-top-chart .horizontal-bar").getAttribute("aria-label"), /Compra.*Fecha:.*Monto: \$1.500/);
   assert.equal(element("#categories"), null);
   assert.equal(element("#report-panel"), null);
-  assert.match(element("#movements .movement-amount.expense").textContent, /↓ −\$1.500/);
+  assert.match(element("#movements .movement-amount.expense").textContent, /▼ −\$1.500/);
   assert.match(element("#movements").textContent, /Histórico.*Egreso.*−\$12,5/);
   assert.equal(element('[aria-label="Editar Histórico"]'), null);
   assert.ok(!requests.some((request) => request.path === "/api/reportes"));
@@ -633,7 +634,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   submit("#income-form");
   await waitFor(() => element("#movements").textContent.includes("Sueldo") && !element("#save-income").disabled);
   await waitFor(() => element("#dashboard-summary").textContent.includes("Ingresos$3.000"));
-  assert.match(element("#movements .movement-amount.income").textContent, /↑ \+\$3.000/);
+  assert.match(element("#movements .movement-amount.income").textContent, /▲ \+\$3.000/);
   assert.match(element("#movements").textContent, /Compra/);
   element('[aria-label="Editar ingreso Sueldo"]').click();
   assert.equal(element("#income-registration").open, true);

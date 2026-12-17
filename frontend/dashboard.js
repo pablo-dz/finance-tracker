@@ -1,11 +1,11 @@
 import {
   monthInput, movementStatus, expenseForm,
   todayText, state,
-} from "./modules/common.js?v=29";
-import { initializeAuthentication } from "./modules/auth.js?v=29";
-import { loadExpenses } from "./modules/expenses.js?v=29";
-import { prepareBudgetMonth } from "./modules/planning.js?v=29";
-import { loadSavingsGoals } from "./modules/savings.js?v=29";
+} from "./modules/common.js?v=30";
+import { initializeAuthentication } from "./modules/auth.js?v=30";
+import { loadExpenses } from "./modules/expenses.js?v=30";
+import { prepareBudgetMonth } from "./modules/planning.js?v=30";
+import { loadSavingsGoals } from "./modules/savings.js?v=30";
 
 const form = document.querySelector("#month-form");
 const title = document.querySelector("#workspace-title");

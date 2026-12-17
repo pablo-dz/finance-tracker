@@ -2,10 +2,10 @@ import {
   monthInput, movementStatus, expenseForm, formMessage,
   saveButton, todayText,
   formatMoney, state,
-} from "./common.js?v=29";
-import { loadMovementHistory, refreshAccounts } from "./movements.js?v=29";
-import { beginBudgetLoad, budgetLoadFailed, loadBudgets, selectMovementMonth } from "./planning.js?v=29";
-import { loadDashboard } from "./analytics.js?v=29";
+} from "./common.js?v=30";
+import { loadMovementHistory, refreshAccounts } from "./movements.js?v=30";
+import { beginBudgetLoad, budgetLoadFailed, loadBudgets, selectMovementMonth } from "./planning.js?v=30";
+import { loadDashboard } from "./analytics.js?v=30";
 
 const message = document.querySelector("#message");
 const results = document.querySelector("#results");

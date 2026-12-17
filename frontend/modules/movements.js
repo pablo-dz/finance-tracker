@@ -3,10 +3,10 @@ import {
   saveButton, incomeFormMessage,
   transferFormMessage, displayName, todayText, formatMoney,
   state,
-} from "./common.js?v=29";
-import { deleteExpense, editExpense, loadExpenses } from "./expenses.js?v=29";
-import { selectMovementMonth } from "./planning.js?v=29";
-import { refreshDashboard } from "./analytics.js?v=29";
+} from "./common.js?v=30";
+import { deleteExpense, editExpense, loadExpenses } from "./expenses.js?v=30";
+import { selectMovementMonth } from "./planning.js?v=30";
+import { refreshDashboard } from "./analytics.js?v=30";
 
 const incomeForm = document.querySelector("#income-form");
 const saveIncomeButton = document.querySelector("#save-income");
@@ -232,10 +232,11 @@ function renderMovementHistory() {
     metadata.textContent = `${date} · ${type} · ${account}${category}`;
     detail.append(description, metadata);
     if (!isTransfer) {
-      const arrow = document.createElement("span");
-      arrow.textContent = isExpense ? "↓" : "↑";
-      arrow.setAttribute("aria-hidden", "true");
-      amount.append(arrow, document.createTextNode(` ${isExpense ? "−" : "+"}${formatMoney(movement.amount)}`));
+      const direction = document.createElement("span");
+      direction.className = "movement-direction";
+      direction.textContent = isExpense ? "▼" : "▲";
+      direction.setAttribute("aria-hidden", "true");
+      amount.append(direction, document.createTextNode(` ${isExpense ? "−" : "+"}${formatMoney(movement.amount)}`));
       amount.className = isExpense ? "movement-amount expense" : "movement-amount income";
     } else {
       amount.textContent = formatMoney(movement.amount);

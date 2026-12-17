@@ -6,8 +6,8 @@
   <title>Finance Tracker</title>
   <link rel="icon" type="image/svg+xml" href="/assets/finance-tracker-icon.svg">
   <meta name="theme-color" content="#0b1220">
-  <link rel="stylesheet" href="/styles.css?v=27">
-  <script src="/dashboard.js?v=29" type="module"></script>
+  <link rel="stylesheet" href="/styles.css?v=28">
+  <script src="/dashboard.js?v=30" type="module"></script>
 </head>
 <body>
   <header class="site-header">
@@ -111,14 +111,23 @@
           <summary>Ingresos, gastos y ahorro en el tiempo</summary>
           <div id="dashboard-trend-chart" class="visualization"></div>
           <ul id="dashboard-trend" class="visually-hidden" aria-label="Datos mensuales de ingresos, gastos y ahorro"></ul>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>El ahorro neto es ingresos menos gastos; las transferencias y los aportes a metas no se restan. Señala, toca o enfoca un punto para ver los valores del mes.</p></details>
+        </details>
+        <details class="dashboard-section" open>
+          <summary>Evolución de saldos por cuenta</summary>
+          <div id="dashboard-balance-chart" class="visualization"></div>
+          <ul id="dashboard-balances" class="visually-hidden" aria-label="Saldos mensuales por cuenta"></ul>
         </details>
         <details class="dashboard-section" open>
           <summary>Presupuesto vs. gasto real</summary>
           <div id="dashboard-budget-chart" class="budget-chart"></div>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>El gasto se superpone al límite de cada categoría. Pasa el cursor, toca o enfoca una barra para ver el detalle.</p></details>
         </details>
         <details class="dashboard-section" open>
+          <summary>Ritmo de gasto dentro del mes</summary>
+          <p id="dashboard-pace-note"></p>
+          <div id="dashboard-pace-chart" class="visualization"></div>
+          <ul id="dashboard-pace" class="visually-hidden" aria-label="Valores diarios del ritmo de gasto"></ul>
+        </details>
+        <details class="dashboard-section dashboard-section-wide" open>
           <summary>Gastos por categoría y evolución</summary>
           <div class="category-explorer">
             <div id="dashboard-category-chart" class="visualization"></div>
@@ -128,36 +137,24 @@
               <ul id="category-evolution-values" class="visually-hidden" aria-label="Valores mensuales de la categoría seleccionada"></ul>
             </div>
           </div>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Distribución del mes seleccionado. Señala, toca o selecciona una categoría para ver su evolución; interactúa con un punto para ver el gasto del mes.</p></details>
-        </details>
-        <details class="dashboard-section" open>
-          <summary>Mayores gastos del mes</summary>
-          <div id="dashboard-top-chart" class="visualization"></div>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Los colores comparan cada gasto con el mayor del mes. Señala, toca o enfoca una barra para ver su detalle.</p></details>
-        </details>
-        <details class="dashboard-section" open>
-          <summary>Ritmo de gasto dentro del mes</summary>
-          <p id="dashboard-pace-note"></p>
-          <div id="dashboard-pace-chart" class="visualization"></div>
-          <ul id="dashboard-pace" class="visually-hidden" aria-label="Valores diarios del ritmo de gasto"></ul>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Compara solo los gastos con presupuesto contra un ritmo uniforme. Los gastos sin presupuesto se informan aparte. Señala, toca o enfoca un punto para ver los valores del día.</p></details>
-        </details>
-        <details class="dashboard-section" open>
-          <summary>Proyección de metas de ahorro</summary>
-          <div id="goal-projection-controls" hidden>
-            <label for="goal-projection-select">Meta de ahorro</label>
-            <select id="goal-projection-select"></select>
-          </div>
-          <p id="goal-projection-status" role="status" aria-live="polite"></p>
-          <div id="goal-projection-chart" class="visualization"></div>
-          <ul id="goal-projection-values" class="visually-hidden" aria-label="Valores de la proyección de ahorro"></ul>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Proyección de metas pendientes desde hoy según el promedio de aportes de los últimos tres meses completos, incluidos los meses sin aportes. No es una garantía. Señala, toca o enfoca un punto para ver el detalle.</p></details>
         </details>
         <details class="dashboard-section dashboard-section-wide" open>
-          <summary>Evolución de saldos por cuenta</summary>
-          <div id="dashboard-balance-chart" class="visualization"></div>
-          <ul id="dashboard-balances" class="visually-hidden" aria-label="Saldos mensuales por cuenta"></ul>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Saldos de cada cuenta activa en CLP y su total, incluidos los ajustes. Antes de la fecha inicial, el saldo se desconoce y no se incluye en el total. Señala, toca o enfoca un punto para ver el detalle. No incluye otros activos ni deudas.</p></details>
+          <summary>Mayores gastos del mes</summary>
+          <div id="dashboard-top-chart" class="visualization"></div>
+        </details>
+        <details class="dashboard-section dashboard-section-wide" open>
+          <summary>Proyección de metas de ahorro</summary>
+          <div class="projection-layout">
+            <div class="projection-selection">
+              <div id="goal-projection-controls" hidden>
+                <label for="goal-projection-select">Meta de ahorro</label>
+                <select id="goal-projection-select"></select>
+              </div>
+              <p id="goal-projection-status" role="status" aria-live="polite"></p>
+            </div>
+            <div id="goal-projection-chart" class="visualization"></div>
+          </div>
+          <ul id="goal-projection-values" class="visually-hidden" aria-label="Valores de la proyección de ahorro"></ul>
         </details>
         </div>
         </div>

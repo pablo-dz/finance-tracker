@@ -30,7 +30,7 @@ function monetaryScale(min, max) {
   const floor = (value) => value >= 0n ? value / step * step : -((-value + step - 1n) / step) * step;
   const ticks = [upper];
   for (let value = floor(upper); value > lower; value -= step) {
-    if (value !== upper && (upper - value) * 20n >= range && (value - lower) * 20n >= range) ticks.push(value);
+    if ((upper - value) * 11n >= range && (value - lower) * 11n >= range) ticks.push(value);
   }
   ticks.push(lower);
   return { min: lower, max: upper, ticks };
@@ -52,6 +52,12 @@ function verticalAxis(document, scale, format, position) {
     axis.append(tick);
   }
   return axis;
+}
+
+function chartHeading(document, legend) {
+  const heading = text(document, "div", "", "visualization-heading");
+  heading.append(text(document, "span", "Monto (CLP)", "visualization-axis-title visualization-axis-y"), legend);
+  return heading;
 }
 
 function chartTooltip(container, plot, scroll, className) {
@@ -138,13 +144,9 @@ export function budgetChart(container, entries, format, { height = 240 } = {}) {
     key.prepend(text(document, "span", "", `visualization-marker ${className}`));
     legend.append(key);
   }
-  const hint = text(document, "p", "Desliza horizontalmente para ver todas las categorías.", "budget-chart-hint");
   const plot = text(document, "div", "", "budget-plot");
-  const yTitle = text(document, "span", "Monto (CLP)", "visualization-axis-title visualization-axis-y budget-axis-title");
   const axis = verticalAxis(document, scale, format, y);
-  yTitle.style.height = `${height}px`;
   axis.style.height = `${height}px`;
-  axis.classList.add("budget-y-axis");
   const scroll = text(document, "div", "", "budget-plot-scroll");
   const inner = text(document, "div", "", "budget-plot-inner");
   inner.style.minWidth = `${width}px`;
@@ -184,8 +186,8 @@ export function budgetChart(container, entries, format, { height = 240 } = {}) {
   });
   inner.append(svg, targets, labels);
   scroll.append(inner);
-  plot.append(yTitle, axis, scroll, tooltip);
-  container.append(legend, hint, plot, text(document, "p", "Categoría", "visualization-axis-title visualization-axis-x"));
+  plot.append(axis, scroll, text(document, "p", "Categoría", "visualization-axis-title visualization-axis-x"), tooltip);
+  container.append(chartHeading(document, legend), plot);
 }
 
 export function horizontalBarChart(container, entries, format) {
@@ -245,22 +247,19 @@ export function lineChart(container, labels, series, format,
     if (value > max) max = value;
   }
   const scale = monetaryScale(min, max);
-  const y = (value) => scalePosition(value, scale, 20, 170);
+  const y = (value) => scalePosition(value, scale, 10, height - 20);
   const x = (index) => labels.length === 1 ? 360 : 30 + 660 * (xValues
     ? (xValues[index] - xValues[0]) / (xValues[xValues.length - 1] - xValues[0])
     : index / (labels.length - 1));
-  const hint = text(document, "p", "Desliza horizontalmente para ver el gráfico completo.", "visualization-hint");
   const legend = text(document, "div", "", "visualization-legend");
   const plot = text(document, "div", "", "visualization-line-plot");
-  const yTitle = text(document, "span", "Monto (CLP)", "visualization-axis-title visualization-axis-y");
-  const axis = verticalAxis(document, scale, format, (value) => y(value) * height / 225);
-  yTitle.style.height = `${height}px`;
+  const axis = verticalAxis(document, scale, format, y);
   axis.style.height = `${height}px`;
   const wrapper = text(document, "div", "", "visualization-scroll");
-  const inner = pointDetails ? text(document, "div", "", "visualization-line-inner") : null;
+  const inner = text(document, "div", "", "visualization-line-inner");
   const popup = pointDetails ? chartTooltip(container, plot, wrapper, "line-tooltip") : null;
   const svg = svgElement(document, "svg", {
-    viewBox: "0 0 720 225", preserveAspectRatio: "none", "aria-hidden": "true", class: "visualization-line",
+    viewBox: `0 0 720 ${height}`, preserveAspectRatio: "none", "aria-hidden": "true", class: "visualization-line",
   });
   svg.style.height = `${height}px`;
   for (const value of scale.ticks) {
@@ -269,19 +268,25 @@ export function lineChart(container, labels, series, format,
       class: value === 0n && min < 0n && max > 0n ? "visualization-zero" : "visualization-grid",
     }));
   }
+  const ticks = text(document, "div", "", "visualization-x-ticks");
+  ticks.setAttribute("aria-hidden", "true");
   labels.forEach((label, index) => {
+    if (!label) return;
     if (index !== labels.length - 1
         && (index % labelStep !== 0 || labels.length - 1 - index < labelStep)) return;
-    const anchor = labels.length === 1 ? "middle" : index === 0 ? "start" : index === labels.length - 1 ? "end" : "middle";
-    const tick = svgElement(document, "text", { x: x(index), y: 215, "text-anchor": anchor });
-    tick.textContent = label;
-    svg.append(tick);
+    const tick = text(document, "span", label, "visualization-x-tick");
+    if (labels.length > 1 && index === 0) tick.classList.add("visualization-x-tick-first");
+    if (labels.length > 1 && index === labels.length - 1) tick.classList.add("visualization-x-tick-last");
+    tick.style.left = `${x(index) / 720 * 100}%`;
+    ticks.append(tick);
   });
+  inner.append(svg, ticks);
   series.forEach((entry, index) => {
     const color = entry.color ?? COLORS[index % COLORS.length];
     const dash = entry.dash ?? (index === 1 ? "8 4" : index === 2 ? "2 4" : null);
     const key = text(document, "span", entry.name, "visualization-key");
     const marker = text(document, "span", "", "visualization-marker");
+    if (entry.direction) marker.classList.add(`indicator-${entry.direction}`);
     marker.style.backgroundColor = color;
     key.prepend(marker);
     legend.append(key);
@@ -308,7 +313,7 @@ export function lineChart(container, labels, series, format,
         target.type = "button";
         if (index > 0) target.tabIndex = -1;
         target.style.left = `${x(i) / 720 * 100}%`;
-        target.style.top = `${y(value) * height / 225}px`;
+        target.style.top = `${y(value)}px`;
         target.setAttribute("aria-label", `${pointLabels[i]}. ${detail.join(". ")}`);
         popup.bind(target, target, pointLabels[i], detail);
         inner.append(target);
@@ -316,15 +321,10 @@ export function lineChart(container, labels, series, format,
     });
     drawPoints();
   });
-  if (inner) {
-    inner.prepend(svg);
-    wrapper.append(inner);
-  } else {
-    wrapper.append(svg);
-  }
-  plot.append(yTitle, axis, wrapper);
+  wrapper.append(inner);
+  plot.append(axis, wrapper, text(document, "p", xLabel, "visualization-axis-title visualization-axis-x"));
   if (popup) plot.append(popup.tooltip);
-  container.append(legend, hint, plot, text(document, "p", xLabel, "visualization-axis-title visualization-axis-x"));
+  container.append(chartHeading(document, legend), plot);
 }
 
 export function donutChart(container, entries, format) {

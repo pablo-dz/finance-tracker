@@ -1,5 +1,5 @@
-import { displayName, formatMoney, state } from "./common.js?v=29";
-import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=29";
+import { displayName, formatMoney, state } from "./common.js?v=30";
+import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=30";
 
 const status = document.querySelector("#dashboard-status");
 const content = document.querySelector("#dashboard-content");
@@ -26,6 +26,7 @@ const balanceList = document.querySelector("#dashboard-balances");
 const balanceChart = document.querySelector("#dashboard-balance-chart");
 const topChart = document.querySelector("#dashboard-top-chart");
 const chartHeight = 200;
+const monthFormatter = new Intl.DateTimeFormat("es-CL", { month: "short", timeZone: "UTC" });
 
 let requestId = 0;
 let dashboardData = null;
@@ -50,6 +51,11 @@ function hasFinancialActivity(row) {
 
 function hasKnownBalances(rows) {
   return rows.some((row) => row.accounts.some((account) => account.balance !== null));
+}
+
+function shortMonth(month) {
+  const name = monthFormatter.format(new Date(`${month}-01T00:00:00Z`)).replace(/\.$/, "");
+  return `${name} ${month.slice(2, 4)}`;
 }
 
 function node(tag, text, className) {
@@ -79,7 +85,9 @@ function renderSummary(data) {
   for (const row of data.categories.filter((entry) => entry.month === data.month)) {
     totals[row.fixed === null ? "unknown" : row.fixed ? "fixed" : "variable"] += cents(row.amount);
   }
-  const expenses = metric("expenses", "Gastos", formatMoney(current.expenses), delta(current.expenses, previous.expenses));
+  const overview = node("div", undefined, "expense-overview");
+  const breakdownTitle = node("span", "Desglose de gastos");
+  breakdownTitle.setAttribute("aria-hidden", "true");
   const breakdown = node("dl", undefined, "expense-breakdown");
   breakdown.setAttribute("aria-label", "Desglose de gastos");
   const entries = [["Fijos", totals.fixed], ["Variables", totals.variable]];
@@ -89,12 +97,13 @@ function renderSummary(data) {
     row.append(node("dt", label), node("dd", money(value)));
     breakdown.append(row);
   }
-  expenses.insertBefore(breakdown, expenses.querySelector("small"));
+  overview.append(breakdownTitle, breakdown);
   summary.replaceChildren(
     metric("income", "Ingresos", formatMoney(current.income), delta(current.income, previous.income)),
-    expenses,
+    metric("expenses", "Gastos", formatMoney(current.expenses), delta(current.expenses, previous.expenses)),
     metric("saving", "Ahorro neto", formatMoney(current.saving), delta(current.saving, previous.saving)),
     metric("rate", "Tasa de ahorro", rate, previousRate),
+    overview,
   );
 }
 
@@ -176,11 +185,13 @@ function renderTrend(data) {
     trendChart.append(node("p", "No hay ingresos ni gastos en este período.", "dashboard-empty"));
     return;
   }
-  lineChart(trendChart, rows.map((row) => row.month), [
-    { name: "Ingresos", values: rows.map((row) => cents(row.income)) },
-    { name: "Gastos", values: rows.map((row) => cents(row.expenses)) },
+  const months = rows.map((row) => row.month);
+  lineChart(trendChart, months.map(shortMonth), [
+    { name: "Ingresos", values: rows.map((row) => cents(row.income)), direction: "up" },
+    { name: "Gastos", values: rows.map((row) => cents(row.expenses)), direction: "down" },
     { name: "Ahorro neto", values: rows.map((row) => cents(row.saving)) },
-  ], money, { labelStep: Math.max(1, Math.ceil(rows.length / 4)), pointDetails: true, height: chartHeight });
+  ], money, { labelStep: Math.max(1, Math.ceil(rows.length / 4)), pointDetails: true,
+              pointLabels: months, height: chartHeight });
   for (const row of rows) {
     trendList.append(node("li", `${row.month}: Ingresos: ${formatMoney(row.income)} · Gastos: ${formatMoney(row.expenses)} · Ahorro neto: ${formatMoney(row.saving)}`));
   }
@@ -212,8 +223,9 @@ function renderCategories(data) {
     const group = groups.get(entry.key);
     const values = months.map((month) => group?.months.get(month) ?? 0n);
     categoryEvolutionTitle.textContent = `Evolución: ${entry.name}`;
-    lineChart(categoryEvolutionChart, months, [{ name: entry.name, values, color }], money,
-      { labelStep: Math.max(1, Math.ceil(months.length / 6)), pointDetails: true, height: chartHeight });
+    lineChart(categoryEvolutionChart, months.map(shortMonth), [{ name: entry.name, values, color }], money,
+      { labelStep: Math.max(1, Math.ceil(months.length / 4)), pointDetails: true,
+        pointLabels: months, height: chartHeight });
     categoryEvolutionValues.replaceChildren(...months.map((month, index) =>
       node("li", `${month}: ${money(values[index])}`)));
   }, selectedCategoryKey);
@@ -259,12 +271,12 @@ function renderPace(data) {
   paceNote.textContent = elapsed === 0 ? "El mes aún no comienza."
     : `Presupuesto total: ${money(total)} · Gastos sin presupuesto hasta la fecha: ${money(unbudgeted)}.`;
   if (elapsed) {
-    const labels = actual.map((_, day) => day === 0 || day === elapsed || day % 5 === 0 ? String(day) : "");
+    const labels = actual.map((_, day) => String(day));
     lineChart(paceChart, labels, [
       { name: "Gasto acumulado", values: actual },
       { name: "Ritmo ideal", values: idealValues },
-    ], money, { xLabel: "Día del mes", pointDetails: true, height: chartHeight,
-                pointLabels: actual.map((_, day) => `Día ${day}`) });
+    ], money, { xLabel: "Día del mes", labelStep: Math.ceil(elapsed / 6), pointDetails: true,
+                height: chartHeight, pointLabels: labels.map((day) => `Día ${day}`) });
   }
 }
 
@@ -308,10 +320,10 @@ function renderSelectedGoal(data) {
     return value > target ? target : value;
   });
   const labels = dates.map((date) => date.split("-").reverse().join("/"));
-  lineChart(goalChart, labels, [
+  lineChart(goalChart, labels.map((label) => label.replace(/\/\d{2}(\d{2})$/, "/$1")), [
     { name: "Proyección", values: projected, dash: "8 4" },
     { name: "Meta", values: offsets.map(() => target), dash: "2 4" },
-  ], money, { xLabel: "Fecha", pointDetails: true, xValues: offsets, height: chartHeight,
+  ], money, { xLabel: "Fecha", pointDetails: true, pointLabels: labels, xValues: offsets, height: chartHeight,
     labelStep: Math.max(1, Math.ceil((count - 1) / 3)) });
   for (const [index, label] of labels.entries()) {
     goalValues.append(node("li", `${label}: Proyección: ${money(projected[index])} · Meta: ${money(target)}`));
@@ -348,8 +360,10 @@ function renderBalances(data) {
       }),
     })),
   ];
-  lineChart(balanceChart, rows.map((row) => row.month), series, money,
-    { labelStep: Math.max(1, Math.ceil(rows.length / 4)), pointDetails: true, height: chartHeight });
+  const months = rows.map((row) => row.month);
+  lineChart(balanceChart, months.map(shortMonth), series, money,
+    { labelStep: Math.max(1, Math.ceil(rows.length / 4)), pointDetails: true,
+      pointLabels: months, height: chartHeight });
   for (const [index, row] of rows.entries()) {
     const details = series.map((entry) => `${entry.name}: ${entry.values[index] === null ? "Sin datos" : money(entry.values[index])}`);
     balanceList.append(node("li", `${row.month}: ${details.join(" · ")}`));

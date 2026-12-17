@@ -67,7 +67,7 @@ test("el gráfico de presupuestos superpone barras en una escala monetaria comú
   ]);
   assert.equal(Number(limits[0].getAttribute("x")) + Number(limits[0].getAttribute("width")) / 2,
     Number(spends[0].getAttribute("x")) + Number(spends[0].getAttribute("width")) / 2);
-  assert.deepEqual([...container.querySelectorAll(".budget-y-axis .visualization-y-tick")].map((item) => item.textContent),
+  assert.deepEqual([...container.querySelectorAll(".visualization-y-tick")].map((item) => item.textContent),
     ["220", "200", "150", "100", "50", "0"]);
   assert.deepEqual([...container.querySelectorAll(".budget-plot-labels span")].map((item) => item.textContent),
     ["Dentro", "Igual", "Excedido", "Cero"]);
@@ -94,7 +94,7 @@ test("el gráfico de presupuestos superpone barras en una escala monetaria comú
   assert.ok(!tooltip.classList.contains("is-visible"));
   budgetChart(container, [{ name: "Cero", limit: 0n, spent: 0n, detail: ["Gastado: 0"] }], String);
   assert.equal(container.querySelector(".budget-column-within").getAttribute("height"), "0");
-  assert.deepEqual([...container.querySelectorAll(".budget-y-axis .visualization-y-tick")].map((item) => item.textContent), ["0"]);
+  assert.deepEqual([...container.querySelectorAll(".visualization-y-tick")].map((item) => item.textContent), ["0"]);
   budgetChart(container, [], String);
   assert.equal(container.childNodes.length, 0);
   dom.window.close();
@@ -162,20 +162,23 @@ test("el gráfico temporal representa valores positivos y negativos sobre una es
   ], String);
   const lines = container.querySelectorAll("polyline");
   const yValues = lines[0].getAttribute("points").split(" ").map((point) => Number(point.split(",")[1]));
-  assert.ok(Math.abs(yValues[0] - 27.7273) < 0.001);
-  assert.equal(yValues[1], 105);
-  assert.ok(Math.abs(yValues[2] - 182.2727) < 0.001);
-  assert.equal(lines[1].getAttribute("points"), "30,105 360,105 690,105");
-  assert.equal(container.querySelector(".visualization-zero").getAttribute("y1"), "105");
+  assert.ok(Math.abs(yValues[0] - 20) < 0.001);
+  assert.equal(yValues[1], 120);
+  assert.ok(Math.abs(yValues[2] - 220) < 0.001);
+  assert.equal(lines[1].getAttribute("points"), "30,120 360,120 690,120");
+  assert.equal(container.querySelector(".visualization-zero").getAttribute("y1"), "120");
   assert.equal(container.querySelector(".visualization-axis-y").textContent, "Monto (CLP)");
   assert.equal(container.querySelector(".visualization-axis-x").textContent, "Mes");
-  assert.deepEqual([...container.querySelectorAll(".visualization-line text")].map((item) => item.getAttribute("text-anchor")),
-    ["start", "middle", "end"]);
+  const labels = [...container.querySelectorAll(".visualization-x-tick")];
+  assert.deepEqual(labels.map((item) => item.textContent), ["Ene", "Feb", "Mar"]);
+  assert.ok(labels[0].classList.contains("visualization-x-tick-first"));
+  assert.ok(labels[2].classList.contains("visualization-x-tick-last"));
+  assert.equal(container.querySelector("svg text"), null);
   assert.deepEqual([...container.querySelectorAll(".visualization-y-tick")].map((item) => item.textContent),
     ["110", "50", "0", "-50", "-110"]);
   lineChart(container, ["Ene"], [{ name: "Saldo", values: [0n] }], String, { xLabel: "Día del mes" });
-  assert.equal(container.querySelector("circle").getAttribute("cy"), "190");
-  assert.equal(container.querySelector(".visualization-line text").getAttribute("text-anchor"), "middle");
+  assert.equal(container.querySelector("circle").getAttribute("cy"), "230");
+  assert.equal(container.querySelector(".visualization-x-tick").style.left, "50%");
   assert.equal(container.querySelector(".visualization-axis-x").textContent, "Día del mes");
   dom.window.close();
 });
@@ -249,13 +252,13 @@ test("las escalas monetarias se ajustan a los datos y alinean marcas con la cuad
   lineChart(container, ["Ene", "Feb"], [{ name: "Saldo", values: [-140n, 310n] }], String);
   const ticks = [...container.querySelectorAll(".visualization-y-tick")];
   const grid = [...container.querySelectorAll("svg line")];
-  assert.deepEqual(ticks.map((tick) => tick.textContent), ["341", "300", "200", "100", "0", "-100", "-154"]);
+  assert.deepEqual(ticks.map((tick) => tick.textContent), ["341", "200", "100", "0", "-100", "-154"]);
   for (let i = 0; i < ticks.length; i++) {
-    assert.ok(Math.abs(parseFloat(ticks[i].style.top) - Number(grid[i].getAttribute("y1")) * 240 / 225) < 0.001);
+    assert.ok(Math.abs(parseFloat(ticks[i].style.top) - Number(grid[i].getAttribute("y1"))) < 0.001);
   }
   const points = container.querySelector("polyline").getAttribute("points").split(" ");
-  assert.ok(Math.abs(Number(points[0].split(",")[1]) - 185.1919) < 0.001);
-  assert.ok(Math.abs(Number(points[1].split(",")[1]) - 30.6464) < 0.001);
+  assert.ok(Math.abs(Number(points[0].split(",")[1]) - 223.7778) < 0.001);
+  assert.ok(Math.abs(Number(points[1].split(",")[1]) - 23.7778) < 0.001);
 
   lineChart(container, ["Ene"], [{ name: "Saldo", values: [1n] }], String);
   assert.deepEqual([...container.querySelectorAll(".visualization-y-tick")].map((tick) => tick.textContent), ["2", "1", "0"]);
@@ -265,7 +268,7 @@ test("las escalas monetarias se ajustan a los datos y alinean marcas con la cuad
   assert.deepEqual([...container.querySelectorAll(".visualization-y-tick")].map((tick) => tick.textContent), ["1", "0", "-1", "-2"]);
   lineChart(container, ["Ene"], [{ name: "Saldo", values: [9999999999999999n] }], String);
   assert.deepEqual([...container.querySelectorAll(".visualization-y-tick")].map((tick) => tick.textContent),
-    ["10999999999999999", "10000000000000000", "7500000000000000", "5000000000000000", "2500000000000000", "0"]);
+    ["10999999999999999", "7500000000000000", "5000000000000000", "2500000000000000", "0"]);
 
   budgetChart(container, [{ name: "A", limit: 230n, spent: 0n, detail: [] }], String);
   assert.deepEqual([...container.querySelectorAll(".visualization-y-tick")].map((tick) => tick.textContent),
@@ -285,11 +288,13 @@ test("la altura compacta mantiene alineados ejes y objetivos interactivos", () =
   const ticks = [...container.querySelectorAll(".visualization-y-tick")];
   const grid = [...svg.querySelectorAll("line")];
   ticks.forEach((tick, i) => assert.ok(
-    Math.abs(parseFloat(tick.style.top) - Number(grid[i].getAttribute("y1")) * 200 / 225) < 0.001));
+    Math.abs(parseFloat(tick.style.top) - Number(grid[i].getAttribute("y1"))) < 0.001));
   const circles = [...svg.querySelectorAll("circle")];
   const points = [...container.querySelectorAll(".visualization-point-target")];
   points.forEach((point, i) => assert.ok(
-    Math.abs(parseFloat(point.style.top) - Number(circles[i].getAttribute("cy")) * 200 / 225) < 0.001));
+    Math.abs(parseFloat(point.style.top) - Number(circles[i].getAttribute("cy"))) < 0.001));
+  const labels = [...container.querySelectorAll(".visualization-x-tick")];
+  labels.forEach((label, i) => assert.equal(label.style.left, points[i].style.left));
 
   budgetChart(container, [{ name: "A", limit: 100n, spent: 50n, detail: [] }], String, { height: 200 });
   svg = container.querySelector("svg");
@@ -314,7 +319,7 @@ test("el máximo del eje conserva un margen del diez por ciento en líneas y pre
     lineChart(container, ["Mes"], [{ name: "Saldo", values: [max] }], String);
     assert.equal(container.querySelector(".visualization-y-tick").textContent, String(upper));
     const y = Number(container.querySelector("circle").getAttribute("cy"));
-    assert.ok(y >= 20 && y <= 190);
+    assert.ok(y >= 10 && y <= 230);
     budgetChart(container, [{ name: "A", limit: max, spent: 0n, detail: [] }], String);
     assert.equal(container.querySelector(".visualization-y-tick").textContent, String(upper));
     const height = Number(container.querySelector(".budget-column-limit").getAttribute("height"));
