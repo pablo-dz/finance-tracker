@@ -1,26 +1,26 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-CL">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Finance Tracker</title>
   <link rel="icon" type="image/svg+xml" href="/assets/finance-tracker-icon.svg">
-  <link rel="stylesheet" href="/styles.css?v=25">
-  <script src="/dashboard.js?v=27" type="module"></script>
+  <meta name="theme-color" content="#0b1220">
+  <link rel="stylesheet" href="/styles.css?v=26">
+  <script src="/dashboard.js?v=28" type="module"></script>
 </head>
-<body class="dashboard-layout">
-  <header>
+<body>
+  <header class="site-header">
     <div class="topbar">
       <strong class="brand"><img src="/assets/finance-tracker-icon.svg" alt="" width="34" height="34">Finance Tracker</strong>
       <div class="user-actions">
         <span id="user-email" hidden></span>
-        <button id="logout-button" type="button" hidden>Cerrar sesión</button>
+        <button id="logout-button" class="secondary-button" type="button" hidden>Cerrar sesión</button>
       </div>
     </div>
   </header>
   <main>
     <section id="auth-panel" class="panel auth-panel" aria-label="Cuenta de usuario">
-      <p class="eyebrow">FINANZAS PERSONALES</p>
       <h1>Tu cuenta</h1>
       <p>Inicia sesión o crea una cuenta para guardar tus finanzas en un perfil propio.</p>
       <p id="auth-status" role="status" aria-live="polite"></p>
@@ -53,27 +53,43 @@
     </section>
     <div id="app-content" hidden>
     <nav class="app-nav" aria-label="Secciones principales">
-      <button type="button" id="nav-dashboard" aria-controls="dashboard-view" aria-current="page">Dashboard</button>
-      <button type="button" id="nav-movements" aria-controls="movements-view">Movimientos</button>
-      <button type="button" id="nav-accounts" aria-controls="accounts-panel">Cuentas</button>
-      <button type="button" id="nav-savings" aria-controls="savings-panel">Metas de ahorro</button>
-      <button type="button" id="nav-categories" aria-controls="category-panel">Categorías</button>
+      <button type="button" id="nav-dashboard" data-title="Resumen mensual" aria-controls="dashboard-view" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Resumen
+      </button>
+      <button type="button" id="nav-movements" aria-controls="movements-view">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h15m-4-4 4 4-4 4m5 6H5m4-4-4 4 4 4"/></svg>
+        Movimientos
+      </button>
+      <button type="button" id="nav-accounts" aria-controls="accounts-panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h3"/></svg>
+        Cuentas
+      </button>
+      <button type="button" id="nav-savings" aria-controls="savings-panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+        Metas de ahorro
+      </button>
+      <button type="button" id="nav-categories" aria-controls="category-panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7l9 9a2 2 0 0 1 0 3l-4 4a2 2 0 0 1-3 0l-9-9z"/><circle cx="8.5" cy="8.5" r=".75"/></svg>
+        Categorías
+      </button>
     </nav>
-    <form id="month-form" class="month-selector">
-      <div class="filters">
-        <label for="month">Mes del dashboard y presupuestos
-          <input id="month" type="month" min="1900-01" max="9999-12" required>
-        </label>
-        <button>Consultar</button>
-      </div>
-      <p id="message" role="status" aria-live="polite"></p>
-    </form>
+    <div class="workspace">
+    <div class="workspace-header">
+      <h1 id="workspace-title" tabindex="-1">Resumen mensual</h1>
+      <form id="month-form" class="month-selector">
+        <div class="filters">
+          <label for="month">Mes consultado
+            <input id="month" type="month" min="1900-01" max="9999-12" required>
+          </label>
+          <button>Consultar</button>
+        </div>
+        <p id="message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
     <div id="dashboard-view">
-    <section id="results" hidden aria-label="Resumen de gastos">
-      <section id="financial-dashboard" class="panel" aria-labelledby="dashboard-title">
-        <p class="eyebrow">TU PANORAMA FINANCIERO</p>
-        <h1 id="dashboard-title">Dashboard mensual</h1>
-        <p class="chart-description">Una vista de tus movimientos personales en CLP. Selecciona el mes arriba para actualizarla.</p>
+    <section id="results" hidden aria-labelledby="workspace-title">
+      <div id="financial-dashboard">
         <p id="dashboard-status" role="status" aria-live="polite"></p>
         <div id="dashboard-content" hidden>
         <div id="dashboard-summary" class="dashboard-summary"></div>
@@ -86,20 +102,15 @@
         </div>
         <div class="dashboard-grid">
         <details class="dashboard-section" open>
-          <summary>Presupuesto vs. gasto real</summary>
-          <div id="dashboard-budget-chart" class="budget-chart"></div>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>El gasto se superpone al límite de cada categoría. Pasa el cursor, toca o enfoca una barra para ver el detalle.</p></details>
-        </details>
-        <details class="dashboard-section" open>
           <summary>Ingresos, gastos y ahorro en el tiempo</summary>
           <div id="dashboard-trend-chart" class="visualization"></div>
           <ul id="dashboard-trend" class="visually-hidden" aria-label="Datos mensuales de ingresos, gastos y ahorro"></ul>
           <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>El ahorro neto es ingresos menos gastos; las transferencias y los aportes a metas no se restan. Señala, toca o enfoca un punto para ver los valores del mes.</p></details>
         </details>
         <details class="dashboard-section" open>
-          <summary>Mayores gastos del mes</summary>
-          <div id="dashboard-top-chart" class="visualization"></div>
-          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Los colores comparan cada gasto con el mayor del mes. Señala, toca o enfoca una barra para ver su detalle.</p></details>
+          <summary>Presupuesto vs. gasto real</summary>
+          <div id="dashboard-budget-chart" class="budget-chart"></div>
+          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>El gasto se superpone al límite de cada categoría. Pasa el cursor, toca o enfoca una barra para ver el detalle.</p></details>
         </details>
         <details class="dashboard-section" open>
           <summary>Gastos por categoría y evolución</summary>
@@ -112,6 +123,11 @@
             </div>
           </div>
           <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Distribución del mes seleccionado. Señala, toca o selecciona una categoría para ver su evolución; interactúa con un punto para ver el gasto del mes.</p></details>
+        </details>
+        <details class="dashboard-section" open>
+          <summary>Mayores gastos del mes</summary>
+          <div id="dashboard-top-chart" class="visualization"></div>
+          <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Los colores comparan cada gasto con el mayor del mes. Señala, toca o enfoca una barra para ver su detalle.</p></details>
         </details>
         <details class="dashboard-section" open>
           <summary>Ritmo de gasto dentro del mes</summary>
@@ -131,7 +147,7 @@
           <ul id="goal-projection-values" class="visually-hidden" aria-label="Valores de la proyección de ahorro"></ul>
           <details class="dashboard-info"><summary>Cómo leer este gráfico</summary><p>Proyección de metas pendientes desde hoy según el promedio de aportes de los últimos tres meses completos, incluidos los meses sin aportes. No es una garantía. Señala, toca o enfoca un punto para ver el detalle.</p></details>
         </details>
-        <details class="dashboard-section" open>
+        <details class="dashboard-section dashboard-section-wide" open>
           <summary>Evolución de saldos por cuenta</summary>
           <div id="dashboard-balance-chart" class="visualization"></div>
           <ul id="dashboard-balances" class="visually-hidden" aria-label="Saldos mensuales por cuenta"></ul>
@@ -139,12 +155,10 @@
         </details>
         </div>
         </div>
-      </section>
+      </div>
     </section>
     </div>
-      <section class="panel" id="accounts-panel" hidden aria-labelledby="accounts-title">
-        <p class="eyebrow">SALDOS ACTUALES</p>
-        <h1 id="accounts-title">Cuentas</h1>
+      <section class="panel" id="accounts-panel" hidden aria-labelledby="workspace-title">
         <p class="chart-description">Saldo inicial más movimientos y ajustes registrados hasta hoy.</p>
         <p id="accounts-status" role="status" aria-live="polite"></p>
         <ul id="accounts" aria-label="Saldos actuales por cuenta"></ul>
@@ -215,11 +229,8 @@
         <ul id="balance-adjustments"></ul>
       </section>
     <div id="movements-view" hidden>
-    <h1>Movimientos</h1>
-    <p class="chart-description">Registra y consulta tus ingresos y egresos de todos los meses.</p>
     <details class="panel movement-form" id="registration">
       <summary id="form-title">Registrar egreso</summary>
-      <p>Registra un gasto en tus finanzas personales.</p>
       <form id="expense-form">
         <div class="form-grid">
           <label>Descripción
@@ -344,10 +355,7 @@
       <ul id="transfer-movements" aria-label="Historial de transferencias"></ul>
     </section>
     </div>
-    <div id="category-panel" hidden>
-    <section class="panel" aria-labelledby="category-title">
-      <p class="eyebrow">PERSONALIZA TU REGISTRO</p>
-      <h1 id="category-title">Mis categorías</h1>
+    <section id="category-panel" class="panel" hidden aria-labelledby="workspace-title">
       <p class="chart-description">Crea, renombra y clasifica tus categorías de gasto. Las categorías nuevas son variables por defecto.</p>
       <p class="category-description">Los cambios de nombre y clasificación se aplican también al historial. Archivar conserva los gastos y presupuestos; puedes restaurar la categoría cuando quieras.</p>
       <p class="category-description">Los cambios no se guardan hasta pulsar «Actualizar categorías».</p>
@@ -367,11 +375,7 @@
         <button id="refresh-categories" class="secondary-button" type="button">Descartar cambios y recargar</button>
       </div>
     </section>
-    </div>
-    <section class="panel" id="savings-panel" hidden aria-labelledby="savings-title">
-      <p class="eyebrow">PLANIFICACIÓN PERSONAL</p>
-      <h1 id="savings-title">Metas de ahorro</h1>
-      <p class="chart-description">Organiza tus objetivos y registra aportes como transferencias entre tus cuentas.</p>
+    <section class="panel" id="savings-panel" hidden aria-labelledby="workspace-title">
       <p id="savings-status" role="status" aria-live="polite"></p>
       <p class="filter-note">Cada meta tiene una cuenta de ahorro de destino. Los aportes transfieren dinero desde otra cuenta hacia ella.</p>
       <p id="savings-account-notice" class="filter-note" hidden></p>
@@ -431,6 +435,7 @@
         <ul id="savings-archived" class="savings-goals" aria-label="Metas completadas y sus aportes"></ul>
       </details>
     </section>
+    </div>
     </div>
   </main>
   <footer class="site-footer">

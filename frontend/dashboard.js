@@ -1,13 +1,14 @@
 import {
   monthInput, movementStatus, expenseForm,
   todayText, state,
-} from "./modules/common.js?v=27";
-import { initializeAuthentication } from "./modules/auth.js?v=27";
-import { loadExpenses } from "./modules/expenses.js?v=27";
-import { prepareBudgetMonth } from "./modules/planning.js?v=27";
-import { loadSavingsGoals } from "./modules/savings.js?v=27";
+} from "./modules/common.js?v=28";
+import { initializeAuthentication } from "./modules/auth.js?v=28";
+import { loadExpenses } from "./modules/expenses.js?v=28";
+import { prepareBudgetMonth } from "./modules/planning.js?v=28";
+import { loadSavingsGoals } from "./modules/savings.js?v=28";
 
 const form = document.querySelector("#month-form");
+const title = document.querySelector("#workspace-title");
 const views = [
   [document.querySelector("#nav-dashboard"), document.querySelector("#dashboard-view")],
   [document.querySelector("#nav-movements"), document.querySelector("#movements-view")],
@@ -17,7 +18,6 @@ const views = [
 ];
 
 function showView(selected) {
-  document.body.classList.toggle("dashboard-layout", selected.id === "nav-dashboard");
   for (const [button, view] of views) {
     view.hidden = button !== selected;
     if (button === selected) button.setAttribute("aria-current", "page");
@@ -25,6 +25,8 @@ function showView(selected) {
   }
   form.hidden = selected.id !== "nav-dashboard" && selected.id !== "nav-categories";
   document.querySelector("#message").hidden = form.hidden;
+  title.textContent = selected.dataset.title || selected.textContent.trim();
+  title.focus();
   if (selected.id === "nav-savings") loadSavingsGoals();
 }
 

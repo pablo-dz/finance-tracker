@@ -1,5 +1,5 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
-const COLORS = ["#287c58", "#b94a48", "#446fa0", "#aa6b10", "#75539d", "#217b82", "#9d5074", "#697a38"];
+const COLORS = ["#56d8ab", "#ff929e", "#8ab1ff", "#f4bf68", "#c0a8ff", "#5bccdf", "#f397cd", "#b3d179"];
 const chartTooltipCleanup = new WeakMap();
 
 function svgElement(document, name, attributes = {}) {

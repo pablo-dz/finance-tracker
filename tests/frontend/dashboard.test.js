@@ -318,7 +318,7 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.equal(element(".site-footer a[aria-label*='LinkedIn']").href, "https://www.linkedin.com/in/paaldz/");
   assert.equal(element("#dashboard-view").hidden, false);
   assert.equal(window.document.querySelectorAll(".dashboard-grid > .dashboard-section[open]").length, 7);
-  assert.equal(window.document.body.classList.contains("dashboard-layout"), true);
+  assert.equal(element("#workspace-title").textContent, "Resumen mensual");
   const firstDashboardCard = element(".dashboard-grid > .dashboard-section");
   firstDashboardCard.querySelector("summary").click();
   assert.equal(firstDashboardCard.open, false);
@@ -684,7 +684,8 @@ test("los módulos coordinan la sesión, los movimientos y la planificación", a
   assert.match(element("#transfer-movements").textContent, /Ahorro/);
 
   element("#nav-accounts").click();
-  assert.equal(window.document.body.classList.contains("dashboard-layout"), false);
+  assert.equal(element("#workspace-title").textContent, "Cuentas");
+  assert.equal(window.document.activeElement, element("#workspace-title"));
   assert.equal(element("#nav-accounts").getAttribute("aria-current"), "page");
   assert.equal(element("#movements-view").hidden, true);
   assert.equal(element("#dashboard-view").hidden, true);

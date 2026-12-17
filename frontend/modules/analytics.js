@@ -1,5 +1,5 @@
-import { displayName, formatMoney, state } from "./common.js?v=27";
-import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=27";
+import { displayName, formatMoney, state } from "./common.js?v=28";
+import { budgetChart, horizontalBarChart, lineChart, pieChart3D } from "./visualizations.js?v=28";
 
 const status = document.querySelector("#dashboard-status");
 const content = document.querySelector("#dashboard-content");
@@ -49,8 +49,8 @@ function node(tag, text, className) {
   return element;
 }
 
-function metric(title, value, comparison) {
-  const item = node("article", undefined, "dashboard-metric");
+function metric(kind, title, value, comparison) {
+  const item = node("article", undefined, `dashboard-metric dashboard-metric-${kind}`);
   item.append(node("span", title), node("strong", value), node("small", comparison));
   return item;
 }
@@ -69,7 +69,7 @@ function renderSummary(data) {
   for (const row of data.categories.filter((entry) => entry.month === data.month)) {
     totals[row.fixed === null ? "unknown" : row.fixed ? "fixed" : "variable"] += cents(row.amount);
   }
-  const expenses = metric("Gastos", formatMoney(current.expenses), delta(current.expenses, previous.expenses));
+  const expenses = metric("expenses", "Gastos", formatMoney(current.expenses), delta(current.expenses, previous.expenses));
   const breakdown = node("dl", undefined, "expense-breakdown");
   breakdown.setAttribute("aria-label", "Desglose de gastos");
   const entries = [["Fijos", totals.fixed], ["Variables", totals.variable]];
@@ -81,10 +81,10 @@ function renderSummary(data) {
   }
   expenses.insertBefore(breakdown, expenses.querySelector("small"));
   summary.replaceChildren(
-    metric("Ingresos", formatMoney(current.income), delta(current.income, previous.income)),
+    metric("income", "Ingresos", formatMoney(current.income), delta(current.income, previous.income)),
     expenses,
-    metric("Ahorro neto", formatMoney(current.saving), delta(current.saving, previous.saving)),
-    metric("Tasa de ahorro", rate, previousRate),
+    metric("saving", "Ahorro neto", formatMoney(current.saving), delta(current.saving, previous.saving)),
+    metric("rate", "Tasa de ahorro", rate, previousRate),
   );
 }
 
